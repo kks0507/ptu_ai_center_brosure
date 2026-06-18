@@ -181,6 +181,21 @@ html,body{ height:100%; overflow:hidden; background:#060c16; color:var(--txt);
 .bubble .verse{ display:block; margin:8px 0 4px; padding:8px 12px; background:rgba(232,122,168,.14);
   border-left:3px solid var(--ac); border-radius:0 8px 8px 0; color:#ffd2e4; font-style:italic; font-weight:500; font-size:12.5px; }
 
+/* ── 섹션 구분 페이지 ── */
+.divider{ align-items:center; justify-content:center; text-align:center; }
+.div-num{ font-family:'IBM Plex Mono',monospace; font-size:17px; letter-spacing:.34em; color:var(--ac); }
+.div-name{ font-size:74px; font-weight:800; letter-spacing:-1px; color:var(--ac); text-shadow:0 0 50px color-mix(in srgb,var(--ac) 45%,transparent); margin:16px 0 0; line-height:1; }
+.div-line{ width:64px; height:3px; background:var(--ac); border-radius:2px; margin:26px auto 18px; }
+.div-ko{ font-size:23px; font-weight:600; color:var(--soft); }
+.div-toc{ list-style:none; display:flex; flex-direction:column; gap:9px; margin:6px auto 0; max-width:720px; width:100%; }
+.div-toc li{ display:flex; align-items:center; gap:14px; font-size:17.5px; color:#eaf0ff; font-weight:600; text-align:left;
+  background:rgba(255,255,255,.035); border:1px solid var(--line); border-left:3px solid var(--ac); border-radius:10px; padding:12px 18px; }
+.div-toc .tn{ font-family:'IBM Plex Mono',monospace; font-size:13px; color:var(--ac); border:1px solid color-mix(in srgb,var(--ac) 40%,transparent);
+  border-radius:6px; padding:3px 9px; flex:0 0 auto; }
+.secrail{ display:flex; flex-wrap:wrap; gap:9px; justify-content:center; margin-top:38px; }
+.secrail .s{ font-family:'IBM Plex Mono',monospace; font-size:11.5px; letter-spacing:.08em; color:var(--muted); padding:6px 13px; border:1px solid var(--line); border-radius:16px; }
+.secrail .s.on{ color:#fff; border-color:var(--ac); background:color-mix(in srgb,var(--ac) 18%,transparent); box-shadow:0 0 0 1px var(--ac); }
+
 /* ── 네비게이션 chrome (스케일 영향 없음) ── */
 .phase-rail{ position:fixed; top:20px; left:24px; z-index:80; font-family:'IBM Plex Mono',monospace;
   font-size:11px; letter-spacing:.16em; color:var(--muted); text-transform:uppercase; display:flex; align-items:center; gap:9px; }
@@ -216,8 +231,19 @@ html,body{ height:100%; overflow:hidden; background:#060c16; color:var(--txt);
     <div class="org">TENSOFTWORKS &nbsp;×&nbsp; PYEONGTAEK UNIV.</div>
   </div>
 
-  <!-- ════ 슬라이드 2 · AI LEARNING ════ -->
-  <div class="card" data-index="2" style="--ac:#4dabf7;">
+  <!-- ════ 슬라이드 2 · [구분] AI LEARNING ════ -->
+  <div class="card divider" data-index="2" style="--ac:#4dabf7;">
+    <div class="div-num">01 / 06</div>
+    <div class="div-name">AI LEARNING</div>
+    <div class="div-line"></div>
+    <ul class="div-toc">
+      <li><span class="tn">03</span>강의안을 선행학습 영상으로</li>
+    </ul>
+    <div class="secrail"><span class="s on">LEARNING</span><span class="s">RESEARCH</span><span class="s">CAMPUS</span><span class="s">INSIGHT</span><span class="s">ACADEMIC</span><span class="s">EMOTION</span></div>
+  </div>
+
+  <!-- ════ 슬라이드 3 · AI LEARNING ════ -->
+  <div class="card" data-index="3" style="--ac:#4dabf7;">
     <div class="head">
       <span class="tag-pill"><span class="d"></span>AI&nbsp;LEARNING</span>
       <div class="headline">강의안을 <span class="hl">선행학습 영상</span>으로</div>
@@ -239,8 +265,21 @@ html,body{ height:100%; overflow:hidden; background:#060c16; color:var(--txt);
     </div>
   </div>
 
-  <!-- ════ 슬라이드 3 · AI RESEARCH (논문→숏폼) ════ -->
-  <div class="card" data-index="3" style="--ac:#5b8def;">
+  <!-- ════ 슬라이드 4 · [구분] AI RESEARCH ════ -->
+  <div class="card divider" data-index="4" style="--ac:#5b8def;">
+    <div class="div-num">02 / 06</div>
+    <div class="div-name">AI RESEARCH</div>
+    <div class="div-line"></div>
+    <ul class="div-toc">
+      <li><span class="tn">05</span>읽는 연구를 넘어, 보는 연구로 — 숏폼</li>
+      <li><span class="tn">06</span>읽는 연구를 넘어, 보는 연구로 — 롱폼</li>
+      <li><span class="tn">07</span>학교 연구자 관리와 성과를 한 눈에</li>
+    </ul>
+    <div class="secrail"><span class="s">LEARNING</span><span class="s on">RESEARCH</span><span class="s">CAMPUS</span><span class="s">INSIGHT</span><span class="s">ACADEMIC</span><span class="s">EMOTION</span></div>
+  </div>
+
+  <!-- ════ 슬라이드 5 · AI RESEARCH (논문→숏폼) ════ -->
+  <div class="card" data-index="5" style="--ac:#5b8def;">
     <div class="head">
       <span class="tag-pill"><span class="d"></span>AI&nbsp;RESEARCH</span>
       <div class="headline">읽는 연구를 넘어 <span class="hl">보는 연구</span>로</div>
@@ -263,8 +302,8 @@ html,body{ height:100%; overflow:hidden; background:#060c16; color:var(--txt);
     </div>
   </div>
 
-  <!-- ════ 슬라이드 4 · AI RESEARCH (롱폼) ════ -->
-  <div class="card" data-index="4" style="--ac:#5b8def;">
+  <!-- ════ 슬라이드 6 · AI RESEARCH (롱폼) ════ -->
+  <div class="card" data-index="6" style="--ac:#5b8def;">
     <div class="head">
       <span class="tag-pill"><span class="d"></span>AI&nbsp;RESEARCH</span>
       <div class="headline">읽는 연구를 넘어 <span class="hl">보는 연구</span>로 — 롱폼<a class="headlink" href="https://www.youtube.com/watch?v=DXXKlvOfZm0" target="_blank" rel="noopener">YouTube ↗</a></div>
@@ -275,8 +314,8 @@ html,body{ height:100%; overflow:hidden; background:#060c16; color:var(--txt);
     </div>
   </div>
 
-  <!-- ════ 슬라이드 5 · AI RESEARCH (연구자 관리/성과) ════ -->
-  <div class="card" data-index="5" style="--ac:#5b8def;">
+  <!-- ════ 슬라이드 7 · AI RESEARCH (연구자 관리/성과) ════ -->
+  <div class="card" data-index="7" style="--ac:#5b8def;">
     <div class="head">
       <span class="tag-pill"><span class="d"></span>AI&nbsp;RESEARCH</span>
       <div class="headline">학교 연구자 관리와 <span class="hl">성과를 한 눈에</span></div>
@@ -293,8 +332,21 @@ html,body{ height:100%; overflow:hidden; background:#060c16; color:var(--txt);
     </div>
   </div>
 
-  <!-- ════ 슬라이드 6 · AI CAMPUS (학생 챗봇) ════ -->
-  <div class="card" data-index="6" style="--ac:#7c6cf0;">
+  <!-- ════ 슬라이드 8 · [구분] AI CAMPUS ════ -->
+  <div class="card divider" data-index="8" style="--ac:#7c6cf0;">
+    <div class="div-num">03 / 06</div>
+    <div class="div-name">AI CAMPUS</div>
+    <div class="div-line"></div>
+    <ul class="div-toc">
+      <li><span class="tn">09</span>365 문의 지원 챗봇 ‘피투(P-TU)’</li>
+      <li><span class="tn">10</span>행정 정보를 블록으로 관리하는 관리자</li>
+      <li><span class="tn">11</span>피투와 함께하는 행정 문서 작업</li>
+    </ul>
+    <div class="secrail"><span class="s">LEARNING</span><span class="s">RESEARCH</span><span class="s on">CAMPUS</span><span class="s">INSIGHT</span><span class="s">ACADEMIC</span><span class="s">EMOTION</span></div>
+  </div>
+
+  <!-- ════ 슬라이드 9 · AI CAMPUS (학생 챗봇) ════ -->
+  <div class="card" data-index="9" style="--ac:#7c6cf0;">
     <div class="head">
       <span class="tag-pill"><span class="d"></span>AI&nbsp;CAMPUS</span>
       <div class="headline">365 문의 지원 챗봇 <span class="hl">‘피투(P-TU)’</span></div>
@@ -311,8 +363,8 @@ html,body{ height:100%; overflow:hidden; background:#060c16; color:var(--txt);
     </div>
   </div>
 
-  <!-- ════ 슬라이드 7 · AI CAMPUS (관리자 블록) ════ -->
-  <div class="card" data-index="7" style="--ac:#7c6cf0;">
+  <!-- ════ 슬라이드 10 · AI CAMPUS (관리자 블록) ════ -->
+  <div class="card" data-index="10" style="--ac:#7c6cf0;">
     <div class="head">
       <span class="tag-pill"><span class="d"></span>AI&nbsp;CAMPUS</span>
       <div class="headline">행정 정보를 <span class="hl">블록으로 관리</span>하는 관리자<a class="headlink" href="https://www.youtube.com/watch?v=-Rmuc-3WEBM" target="_blank" rel="noopener">YouTube ↗</a></div>
@@ -323,8 +375,8 @@ html,body{ height:100%; overflow:hidden; background:#060c16; color:var(--txt);
     </div>
   </div>
 
-  <!-- ════ 슬라이드 8 · AI CAMPUS (행정 문서) — 준비중 ════ -->
-  <div class="card" data-index="8" style="--ac:#7c6cf0;">
+  <!-- ════ 슬라이드 11 · AI CAMPUS (행정 문서) — 준비중 ════ -->
+  <div class="card" data-index="11" style="--ac:#7c6cf0;">
     <div class="head">
       <span class="tag-pill"><span class="d"></span>AI&nbsp;CAMPUS</span>
       <div class="headline">피투와 함께하는 <span class="hl">행정 문서 작업</span></div>
@@ -337,8 +389,19 @@ html,body{ height:100%; overflow:hidden; background:#060c16; color:var(--txt);
     </div></div>
   </div>
 
-  <!-- ════ 슬라이드 9 · AI INSIGHT — 준비중 ════ -->
-  <div class="card" data-index="9" style="--ac:#e0a458;">
+  <!-- ════ 슬라이드 12 · [구분] AI INSIGHT ════ -->
+  <div class="card divider" data-index="12" style="--ac:#e0a458;">
+    <div class="div-num">04 / 06</div>
+    <div class="div-name">AI INSIGHT</div>
+    <div class="div-line"></div>
+    <ul class="div-toc">
+      <li><span class="tn">13</span>대학경영지표를 한 눈에</li>
+    </ul>
+    <div class="secrail"><span class="s">LEARNING</span><span class="s">RESEARCH</span><span class="s">CAMPUS</span><span class="s on">INSIGHT</span><span class="s">ACADEMIC</span><span class="s">EMOTION</span></div>
+  </div>
+
+  <!-- ════ 슬라이드 13 · AI INSIGHT — 준비중 ════ -->
+  <div class="card" data-index="13" style="--ac:#e0a458;">
     <div class="head">
       <span class="tag-pill"><span class="d"></span>AI&nbsp;INSIGHT</span>
       <div class="headline">대학경영지표를 <span class="hl">한 눈에</span></div>
@@ -351,8 +414,19 @@ html,body{ height:100%; overflow:hidden; background:#060c16; color:var(--txt);
     </div></div>
   </div>
 
-  <!-- ════ 슬라이드 10 · AI ACADEMIC ════ -->
-  <div class="card" data-index="10" style="--ac:#3fc1a8;">
+  <!-- ════ 슬라이드 14 · [구분] AI ACADEMIC ════ -->
+  <div class="card divider" data-index="14" style="--ac:#3fc1a8;">
+    <div class="div-num">05 / 06</div>
+    <div class="div-name">AI ACADEMIC</div>
+    <div class="div-line"></div>
+    <ul class="div-toc">
+      <li><span class="tn">15</span>AI 학술정보서비스 — 더 편하게, 더 똑똑하게</li>
+    </ul>
+    <div class="secrail"><span class="s">LEARNING</span><span class="s">RESEARCH</span><span class="s">CAMPUS</span><span class="s">INSIGHT</span><span class="s on">ACADEMIC</span><span class="s">EMOTION</span></div>
+  </div>
+
+  <!-- ════ 슬라이드 15 · AI ACADEMIC ════ -->
+  <div class="card" data-index="15" style="--ac:#3fc1a8;">
     <div class="head">
       <span class="tag-pill"><span class="d"></span>AI&nbsp;ACADEMIC</span>
       <div class="headline">AI 학술정보서비스 — <span class="hl">더 편하게, 더 똑똑하게</span></div>
@@ -369,8 +443,19 @@ html,body{ height:100%; overflow:hidden; background:#060c16; color:var(--txt);
     </div>
   </div>
 
-  <!-- ════ 슬라이드 11 · AI EMOTION SPACE ════ -->
-  <div class="card" data-index="11" style="--ac:#e87aa8;">
+  <!-- ════ 슬라이드 16 · [구분] AI EMOTION ════ -->
+  <div class="card divider" data-index="16" style="--ac:#e87aa8;">
+    <div class="div-num">06 / 06</div>
+    <div class="div-name">AI EMOTION</div>
+    <div class="div-line"></div>
+    <ul class="div-toc">
+      <li><span class="tn">17</span>나만의 감성 공간 대나무 숲</li>
+    </ul>
+    <div class="secrail"><span class="s">LEARNING</span><span class="s">RESEARCH</span><span class="s">CAMPUS</span><span class="s">INSIGHT</span><span class="s">ACADEMIC</span><span class="s on">EMOTION</span></div>
+  </div>
+
+  <!-- ════ 슬라이드 17 · AI EMOTION SPACE ════ -->
+  <div class="card" data-index="17" style="--ac:#e87aa8;">
     <div class="head">
       <span class="tag-pill"><span class="d"></span>AI&nbsp;EMOTION&nbsp;SPACE</span>
       <div class="headline">나만의 감성 공간 <span class="hl">대나무 숲</span></div>
@@ -413,7 +498,7 @@ html,body{ height:100%; overflow:hidden; background:#060c16; color:var(--txt);
 <div class="dots" id="dots"></div>
 <div class="nav">
   <button class="nbtn" id="prev" aria-label="이전">&#8592;</button>
-  <div class="nav-ind" id="ind">1 / 11</div>
+  <div class="nav-ind" id="ind">1 / 17</div>
   <button class="nbtn" id="next" aria-label="다음">&#8594;</button>
 </div>
 
