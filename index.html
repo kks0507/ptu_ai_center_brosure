@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>평택대학교 AI 지식센터 — 착수보고 시연</title>
+<link rel="icon" href="assets/fav/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/fav/favicon-32.png">
+<link rel="apple-touch-icon" sizes="180x180" href="assets/fav/favicon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+/* ════════════════════════════════════════════════════════
+   평택대학교 AI 지식센터 · 착수보고 시연
+   고정 캔버스(1280×720) 균일 스케일 → 어떤 화면에서도 한 화면 고정·무스크롤
+   기반: digital_brosure-main/v2 구조 계승 · PTU 네이비/블루 톤
+   ─ 슬라이드 번호 = 사람 기준 1-based (1=표지 … 11=감성)
+══════════════════════════════════════════════════════════ */
+*,*::before,*::after{ box-sizing:border-box; margin:0; padding:0; }
+:root{
+  --bg:#0a1628; --line:rgba(255,255,255,0.08);
+  --ac:#4dabf7; --txt:#fff; --muted:rgba(255,255,255,.44); --soft:rgba(255,255,255,.70);
+  --CW:1280px; --CH:720px;
+}
+html,body{ height:100%; overflow:hidden; background:#060c16; color:var(--txt);
+  font-family:'Pretendard',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+  line-height:1.5; -webkit-font-smoothing:antialiased; }
+.mono{ font-family:'IBM Plex Mono',monospace; }
+
+/* ── 스테이지: 뷰포트 가득, 데크를 중앙 정렬 ── */
+.stage{ position:fixed; inset:0; display:flex; align-items:center; justify-content:center; overflow:hidden; }
+.deck{
+  position:relative; width:var(--CW); height:var(--CH); overflow:hidden;
+  transform-origin:center center; background:var(--bg);
+  border-radius:6px; box-shadow:0 30px 90px rgba(0,0,0,.5);
+}
+/* 데크 배경 분위기 */
+.deck::before{ content:''; position:absolute; inset:0; z-index:0; pointer-events:none;
+  background:
+    radial-gradient(ellipse 60% 50% at 14% 0%, rgba(77,171,247,.10) 0%, transparent 55%),
+    radial-gradient(ellipse 52% 46% at 92% 100%, rgba(124,108,240,.08) 0%, transparent 55%);}
+.deck::after{ content:''; position:absolute; inset:0; z-index:0; pointer-events:none; opacity:.45;
+  background-image:linear-gradient(rgba(77,171,247,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(77,171,247,.035) 1px,transparent 1px);
+  background-size:60px 60px;}
+
+/* ── 카드 (translateY 전환: 다음=아래로, 이전=위로) ── */
+.card{
+  position:absolute; inset:0; z-index:1; overflow:hidden;
+  padding:42px 56px; display:flex; flex-direction:column;
+  transform:translateX(100%); transition:transform .55s cubic-bezier(.4,0,.2,1);
+}
+.card.active{ transform:translateX(0); z-index:2; }
+.card.passed{ transform:translateX(-100%); }
+.card > *{ position:relative; z-index:1; }
+
+/* ── 헤더 (거버닝 메시지 + 보조 메시지) ── */
+.tag-pill{ display:inline-flex; align-items:center; gap:7px; align-self:flex-start;
+  background:color-mix(in srgb,var(--ac) 16%,transparent); color:var(--ac);
+  border:1px solid color-mix(in srgb,var(--ac) 32%,transparent);
+  border-radius:18px; padding:4px 13px 4px 10px; font-size:12px; font-weight:600;
+  letter-spacing:.1em; margin-bottom:11px; font-family:'IBM Plex Mono',monospace; }
+.tag-pill .d{ width:6px; height:6px; border-radius:50%; background:var(--ac); }
+.headline{ font-size:33px; font-weight:800; letter-spacing:-.6px; line-height:1.22; }
+.headline .hl{ color:var(--ac); }
+.submsg{ font-size:16px; color:var(--soft); margin-top:9px; line-height:1.55; max-width:1000px; }
+.submsg strong{ color:var(--ac); font-weight:600; }
+.head{ flex:0 0 auto; margin-bottom:16px; }
+.body{ flex:1 1 auto; min-height:0; }
+.headlink{ display:inline-flex; align-items:center; gap:5px; font-size:12.5px; color:var(--ac);
+  text-decoration:none; border:1px solid color-mix(in srgb,var(--ac) 34%,transparent);
+  border-radius:7px; padding:4px 12px; background:color-mix(in srgb,var(--ac) 7%,transparent); margin-left:14px; }
+
+/* ── 공통 프레임 ── */
+.frame{ border-radius:13px; border:1px solid var(--line); overflow:hidden; background:#070b14;
+  box-shadow:0 16px 44px rgba(0,0,0,.36); }
+.cap{ font-size:12px; color:var(--muted); text-align:center; }
+
+/* ── 갤러리 (단일 뷰어, src 스왑) ── */
+.gallery{ height:100%; min-height:0; display:flex; flex-direction:column; }
+.gal-stage{ flex:1; min-height:0; display:flex; align-items:center; justify-content:center;
+  border-radius:13px; border:1px solid var(--line); background:#070b14; overflow:hidden; box-shadow:0 16px 44px rgba(0,0,0,.36); }
+.gal-stage img{ max-width:100%; max-height:100%; object-fit:contain; display:block; }
+.gal-controls{ display:flex; align-items:center; justify-content:center; gap:14px; margin-top:10px; flex:0 0 auto; }
+.cbtn{ width:34px; height:34px; border-radius:50%; border:1px solid var(--line); background:rgba(10,22,40,.85);
+  color:var(--soft); font-size:17px; cursor:pointer; display:flex; align-items:center; justify-content:center; transition:all .2s; }
+.cbtn:hover{ background:color-mix(in srgb,var(--ac) 22%,transparent); border-color:var(--ac); color:var(--ac); }
+.cbtn:disabled{ opacity:.22; cursor:default; }
+.gal-info{ font-family:'IBM Plex Mono',monospace; font-size:12px; color:var(--muted); min-width:90px; text-align:center; }
+
+/* ── Split 레이아웃 ── */
+.split{ display:grid; height:100%; gap:34px; align-items:stretch; min-height:0; }
+
+/* ── Phone frame (세로 9:16) ── */
+.phone{ height:474px; aspect-ratio:9/16; margin:0 auto;
+  background:#000; border:4px solid #2a3550; border-radius:34px; padding:9px; position:relative; flex:0 0 auto;
+  box-shadow:0 18px 50px rgba(0,0,0,.55); }
+.phone::before{ content:''; position:absolute; top:8px; left:50%; transform:translateX(-50%);
+  width:70px; height:5px; background:#1a2336; border-radius:3px; z-index:2; }
+.phone video{ width:100%; height:100%; object-fit:cover; border-radius:24px; background:#05080f; display:block; }
+.phone-col{ height:100%; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:9px; }
+.phone-col .cap{ flex:0 0 auto; }
+
+/* ── 유튜브 / 비디오 프레임 ── */
+.yt-wrap{ height:100%; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:12px; }
+.yt-frame{ width:100%; max-width:980px; aspect-ratio:16/9; max-height:100%; border-radius:13px; overflow:hidden;
+  border:1px solid var(--line); box-shadow:0 18px 50px rgba(0,0,0,.4); background:#000; }
+.yt-frame iframe{ width:100%; height:100%; border:none; display:block; }
+
+/* ── 논문 페이지 뷰어 ── */
+.paper-stage{ flex:1 1 auto; min-height:0; display:flex; align-items:center; justify-content:center; gap:5px; }
+.paper-stage img{ max-width:49%; max-height:100%; width:auto; object-fit:contain; border-radius:4px; background:#fff;
+  box-shadow:0 14px 40px rgba(0,0,0,.45); user-select:none; }
+
+/* ── 멀티 이미지 타일 ── */
+.tile{ border-radius:12px; border:1px solid var(--line); overflow:hidden; background:#070b14; box-shadow:0 12px 34px rgba(0,0,0,.3); display:flex; flex-direction:column; }
+.tile .th{ font-size:11.5px; color:var(--soft); padding:7px 12px; border-bottom:1px solid var(--line); display:flex; align-items:center; gap:7px; flex:0 0 auto; background:rgba(255,255,255,.02); }
+.tile .th .d{ width:6px; height:6px; border-radius:50%; background:var(--ac); }
+.tile .pic{ flex:1; min-height:0; display:flex; align-items:center; justify-content:center; background:#0a0f1a; overflow:hidden; }
+.tile .pic img{ width:100%; height:100%; object-fit:cover; object-position:top center; display:block; }
+
+/* ── 시나리오 플로우(슬라이드6) ── */
+.flow-badge{ display:inline-flex; align-items:center; gap:7px; font-size:12px; font-weight:600; color:var(--ac);
+  background:color-mix(in srgb,var(--ac) 12%,transparent); border:1px solid color-mix(in srgb,var(--ac) 30%,transparent);
+  border-radius:7px; padding:5px 12px; }
+
+/* ── 준비중 ── */
+.soon{ height:100%; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; gap:8px; }
+.soon-orb{ width:116px; height:116px; border-radius:50%;
+  background:radial-gradient(circle at 38% 32%,color-mix(in srgb,var(--ac) 55%,transparent),transparent 62%);
+  border:1px solid color-mix(in srgb,var(--ac) 40%,transparent); position:relative;
+  display:flex; align-items:center; justify-content:center; animation:pulse 3.6s ease-in-out infinite; margin-bottom:14px; }
+.soon-orb::after{ content:''; position:absolute; inset:-13px; border-radius:50%;
+  border:1px dashed color-mix(in srgb,var(--ac) 30%,transparent); animation:spin 22s linear infinite; }
+.soon-orb .ico{ font-size:44px; }
+@keyframes pulse{ 0%,100%{transform:scale(1);opacity:.92} 50%{transform:scale(1.07);opacity:1} }
+@keyframes spin{ to{transform:rotate(360deg)} }
+.soon-tag{ font-family:'IBM Plex Mono',monospace; font-size:13px; letter-spacing:.3em; color:var(--ac); text-transform:uppercase; }
+.soon-desc{ font-size:15.5px; color:var(--soft); max-width:620px; line-height:1.7; }
+.soon-desc strong{ color:var(--ac); }
+.soon-steps{ display:flex; gap:9px; justify-content:center; margin-top:12px; }
+.soon-steps span{ font-size:12.5px; color:var(--soft); border:1px solid var(--line); border-radius:8px; padding:7px 15px; background:rgba(255,255,255,.02); }
+
+/* ── 표지 / 클로징 ── */
+.cover{ align-items:center; justify-content:center; text-align:center; }
+.cover .kicker{ font-family:'IBM Plex Mono',monospace; font-size:12px; letter-spacing:.32em; color:var(--muted); text-transform:uppercase; margin-bottom:26px; }
+.cover .kicker::before,.cover .kicker::after{ content:'──'; margin:0 13px; color:rgba(77,171,247,.34); }
+.cover h1{ font-size:60px; font-weight:800; line-height:1.14; letter-spacing:-1.6px; }
+.cover h1 .accent{ color:var(--ac); text-shadow:0 0 44px rgba(77,171,247,.35); }
+.cover .divider{ width:52px; height:2px; background:linear-gradient(90deg,transparent,var(--ac),transparent); margin:24px auto; }
+.cover .tracks{ display:flex; flex-wrap:wrap; gap:8px; justify-content:center; margin:6px 0 30px; max-width:780px; }
+.cover .tracks span{ font-family:'IBM Plex Mono',monospace; font-size:11.5px; letter-spacing:.1em; color:var(--soft); border:1px solid var(--line); border-radius:18px; padding:6px 14px; background:rgba(255,255,255,.02); }
+.cover .org{ font-family:'IBM Plex Mono',monospace; font-size:13px; color:var(--muted); letter-spacing:.22em; }
+
+/* ── EMOTION (슬라이드11) ── */
+.emo{ display:grid; grid-template-columns:1.04fr 0.96fr; gap:26px; height:100%; }
+.emo-left{ display:flex; flex-direction:column; gap:14px; min-height:0; }
+.emo-banner{ border-radius:12px; overflow:hidden; border:1px solid var(--line); box-shadow:0 12px 32px rgba(0,0,0,.3); flex:0 0 auto; aspect-ratio:3360/1060; }
+.emo-banner img{ width:100%; height:100%; object-fit:cover; display:block; }
+.persona-h{ font-size:13px; font-weight:700; color:var(--soft); letter-spacing:.02em; }
+.personas{ display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px; }
+.persona{ border-radius:11px; border:1px solid var(--line); background:rgba(255,255,255,.025); padding:13px 11px; text-align:center; }
+.persona .pi{ font-size:24px; }
+.persona .pl{ font-size:12.5px; font-weight:600; color:#fff; margin-top:7px; line-height:1.35; }
+.persona.on{ border-color:var(--ac); background:color-mix(in srgb,var(--ac) 12%,transparent); box-shadow:0 0 0 1px var(--ac); }
+
+/* 카카오톡 스타일 대화 */
+.chats{ display:flex; flex-direction:column; gap:14px; min-height:0; height:100%; }
+.chats .kakao{ flex:1; min-height:0; }
+.kakao{ border-radius:14px; border:1px solid var(--line); background:#0e1830; display:flex; flex-direction:column; min-height:0; overflow:hidden; box-shadow:0 14px 38px rgba(0,0,0,.4); }
+.kakao .kbar{ display:flex; align-items:center; gap:9px; padding:9px 13px; background:#0b1426; border-bottom:1px solid var(--line); flex:0 0 auto; }
+.kakao .kava{ width:28px; height:28px; border-radius:9px; background:linear-gradient(135deg,var(--ac),#7c6cf0); display:flex; align-items:center; justify-content:center; font-size:15px; font-weight:800; color:#fff; flex:0 0 auto; }
+.kakao .kname{ font-size:13px; font-weight:700; } .kakao .kstat{ font-size:10px; color:#5fd39a; }
+.kchat{ flex:1; min-height:0; padding:13px 13px; display:flex; flex-direction:column; gap:8px; overflow:hidden; justify-content:center; }
+.krow{ display:flex; gap:8px; max-width:88%; }
+.krow.me{ align-self:flex-end; } .krow.ai{ align-self:flex-start; }
+.bubble{ padding:9px 12px; font-size:12px; line-height:1.55; border-radius:14px; }
+.krow.me .bubble{ background:linear-gradient(135deg,#4dabf7,#3f8de0); color:#fff; border-bottom-right-radius:5px; }
+.krow.ai .bubble{ background:#1b2945; color:#eaf0ff; border:1px solid #25365c; border-bottom-left-radius:5px; }
+.bubble .verse{ display:block; margin:8px 0 4px; padding:8px 12px; background:rgba(232,122,168,.14);
+  border-left:3px solid var(--ac); border-radius:0 8px 8px 0; color:#ffd2e4; font-style:italic; font-weight:500; font-size:12.5px; }
+
+/* ── 네비게이션 chrome (스케일 영향 없음) ── */
+.phase-rail{ position:fixed; top:20px; left:24px; z-index:80; font-family:'IBM Plex Mono',monospace;
+  font-size:11px; letter-spacing:.16em; color:var(--muted); text-transform:uppercase; display:flex; align-items:center; gap:9px; }
+.phase-rail .dot{ width:7px; height:7px; border-radius:50%; background:var(--ac); box-shadow:0 0 12px var(--ac); }
+.nav{ position:fixed; bottom:22px; left:50%; transform:translateX(-50%); display:flex; align-items:center; gap:16px; z-index:100; }
+.nbtn{ width:46px; height:46px; border-radius:50%; border:1px solid rgba(255,255,255,.16); background:rgba(10,22,40,.82);
+  color:var(--soft); font-size:19px; cursor:pointer; display:flex; align-items:center; justify-content:center; backdrop-filter:blur(8px); transition:all .2s; }
+.nbtn:hover{ background:rgba(77,171,247,.2); border-color:var(--ac); color:var(--ac); }
+.nbtn:disabled{ opacity:.2; cursor:default; }
+.nav-ind{ font-family:'IBM Plex Mono',monospace; font-size:12px; color:var(--muted); min-width:54px; text-align:center; }
+.dots{ position:fixed; left:24px; top:50%; transform:translateY(-50%); display:flex; flex-direction:column; gap:8px; z-index:80; }
+.dots button{ width:8px; height:8px; border-radius:50%; border:none; padding:0; background:rgba(255,255,255,.18); cursor:pointer; transition:all .25s; }
+.dots button.on{ background:var(--ac); box-shadow:0 0 10px var(--ac); transform:scale(1.3); }
+@media (max-width:760px){ .dots{ display:none; } .phase-rail{ font-size:9px; left:12px; } }
+</style>
+</head>
+<body>
+
+<div class="phase-rail"><span class="dot"></span>PTU AI KNOWLEDGE CENTER · 착수보고 시연</div>
+
+<div class="stage">
+ <div class="deck" id="deck">
+
+  <!-- ════ 슬라이드 1 · 표지 ════ -->
+  <div class="card cover active" data-index="1" style="--ac:#4dabf7;">
+    <div class="kicker">Pyeongtaek University · AI Knowledge Center</div>
+    <h1>평택대학교 <span class="accent">AI 지식센터</span></h1>
+    <div class="divider"></div>
+    <div class="tracks">
+      <span>AI&nbsp;LEARNING</span><span>AI&nbsp;RESEARCH</span><span>AI&nbsp;CAMPUS</span>
+      <span>AI&nbsp;INSIGHT</span><span>AI&nbsp;ACADEMIC</span><span>AI&nbsp;EMOTION&nbsp;SPACE</span>
+    </div>
+    <div class="org">TENSOFTWORKS &nbsp;×&nbsp; PYEONGTAEK UNIV.</div>
+  </div>
+
+  <!-- ════ 슬라이드 2 · AI LEARNING ════ -->
+  <div class="card" data-index="2" style="--ac:#4dabf7;">
+    <div class="head">
+      <span class="tag-pill"><span class="d"></span>AI&nbsp;LEARNING</span>
+      <div class="headline">강의안을 <span class="hl">선행학습 영상</span>으로</div>
+      <div class="submsg">강의안의 <strong>핵심개념 등을 한국어·영어·중국어·베트남어로 제공</strong>합니다.</div>
+    </div>
+    <div class="body">
+      <div class="split" style="grid-template-columns:1fr 320px;">
+        <div class="gallery" data-srcs='["assets/img/slide2_lecture_1.png","assets/img/slide2_lecture_2.png","assets/img/slide2_lecture_3.png"]'>
+          <div class="gal-stage"><img alt="강의안"></div>
+          <div class="gal-controls">
+            <button class="cbtn prev">&#8249;</button><span class="gal-info"></span><button class="cbtn next">&#8250;</button>
+          </div>
+        </div>
+        <div class="phone-col">
+          <div class="phone"><video data-src="assets/video/slide2_video_cn.mp4" loop muted playsinline controls></video></div>
+          <div class="cap">▶ 강의안 기반 중국어 선행학습 영상 (샘플)</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ════ 슬라이드 3 · AI RESEARCH (논문→숏폼) ════ -->
+  <div class="card" data-index="3" style="--ac:#5b8def;">
+    <div class="head">
+      <span class="tag-pill"><span class="d"></span>AI&nbsp;RESEARCH</span>
+      <div class="headline">읽는 연구를 넘어 <span class="hl">보는 연구</span>로</div>
+      <div class="submsg">텍스트 논문을 AI가 분석·요약하여 <strong>모바일 숏폼 영상</strong>으로 재구성합니다.</div>
+    </div>
+    <div class="body">
+      <div class="split" style="grid-template-columns:1fr 300px; align-items:stretch;">
+        <div class="gallery">
+          <div class="paper-stage"><img id="paper-left" alt="논문 좌"><img id="paper-right" alt="논문 우"></div>
+          <div class="gal-controls">
+            <button class="cbtn" id="paper-prev">&#8249;</button><span class="gal-info" id="paper-info"></span><button class="cbtn" id="paper-next">&#8250;</button>
+          </div>
+          <div class="cap" style="margin-top:7px; line-height:1.5;">김정원. (2025). 콜린 머피의 『피그 걸』에 나타난 조직적 인종차별과 젠더 폭력에 대한 연구. <em>영미어문학, 157</em>, 67–89. https://doi.org/10.21297/ballak.2025.157.67</div>
+        </div>
+        <div class="phone-col">
+          <div class="phone"><video data-src="assets/video/slide3_shorts.mp4" loop muted playsinline controls></video></div>
+          <div class="cap">▶ 논문 기반 숏폼 영상</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ════ 슬라이드 4 · AI RESEARCH (롱폼) ════ -->
+  <div class="card" data-index="4" style="--ac:#5b8def;">
+    <div class="head">
+      <span class="tag-pill"><span class="d"></span>AI&nbsp;RESEARCH</span>
+      <div class="headline">읽는 연구를 넘어 <span class="hl">보는 연구</span>로 — 롱폼<a class="headlink" href="https://www.youtube.com/watch?v=DXXKlvOfZm0" target="_blank" rel="noopener">YouTube ↗</a></div>
+      <div class="submsg">연구의 배경부터 결론까지 스토리라인을 구성한 <strong>롱폼 홍보 영상</strong>을 자동 생성합니다.</div>
+    </div>
+    <div class="body">
+      <div class="yt-wrap"><div class="yt-frame"><iframe data-src="https://www.youtube.com/embed/DXXKlvOfZm0?enablejsapi=1" allowfullscreen></iframe></div></div>
+    </div>
+  </div>
+
+  <!-- ════ 슬라이드 5 · AI RESEARCH (연구자 관리/성과) ════ -->
+  <div class="card" data-index="5" style="--ac:#5b8def;">
+    <div class="head">
+      <span class="tag-pill"><span class="d"></span>AI&nbsp;RESEARCH</span>
+      <div class="headline">학교 연구자 관리와 <span class="hl">성과를 한 눈에</span></div>
+      <div class="submsg">연구자 핑거프린트로 성과를 추적하고, <strong>분석 리포트</strong>를 자동 생성합니다.</div>
+    </div>
+    <div class="body">
+      <div class="split" style="grid-template-columns:360px 1fr; gap:20px; align-items:stretch;">
+        <div class="tile"><div class="th"><span class="d"></span>연구자 성과 분석 리포트</div><div class="pic"><img src="assets/img/slide5_report.png" alt="리포트"></div></div>
+        <div style="display:grid; grid-template-rows:1fr 1fr; gap:20px; min-height:0;">
+          <div class="tile"><div class="th"><span class="d"></span>연구 성과 대시보드 — 핵심 지표</div><div class="pic"><img src="assets/img/slide5_dashboard_1.png" alt="대시보드1"></div></div>
+          <div class="tile"><div class="th"><span class="d"></span>연구 분야·인용 분포 분석</div><div class="pic"><img src="assets/img/slide5_dashboard_2.png" alt="대시보드2"></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ════ 슬라이드 6 · AI CAMPUS (학생 챗봇) ════ -->
+  <div class="card" data-index="6" style="--ac:#7c6cf0;">
+    <div class="head">
+      <span class="tag-pill"><span class="d"></span>AI&nbsp;CAMPUS</span>
+      <div class="headline">365 문의 지원 챗봇 <span class="hl">‘피투(P-TU)’</span></div>
+      <div class="submsg">학생이 <strong>2026년 여름방학 어학연수</strong>를 알아보는 상황 — 학교 공지사항의 <strong>하계 연수 프로그램</strong> 정보가 등록된 챗봇이 즉시 답합니다.</div>
+    </div>
+    <div class="body">
+      <div class="split" style="grid-template-columns:1fr 1fr; gap:22px; align-items:stretch;">
+        <div class="tile"><div class="th"><span class="d"></span>① 학교 공지사항 — 하계 연수 프로그램</div><div class="pic" style="background:#fff;"><img src="assets/img/slide6_notice.png" alt="공지사항" style="object-fit:contain;"></div></div>
+        <div style="display:flex; flex-direction:column; gap:9px; min-height:0;">
+          <div class="flow-badge">② 피투(P-TU)의 답변</div>
+          <div class="yt-frame" style="flex:1;"><iframe data-src="https://www.youtube.com/embed/6tVyyY4YDj4?enablejsapi=1" allowfullscreen></iframe></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ════ 슬라이드 7 · AI CAMPUS (관리자 블록) ════ -->
+  <div class="card" data-index="7" style="--ac:#7c6cf0;">
+    <div class="head">
+      <span class="tag-pill"><span class="d"></span>AI&nbsp;CAMPUS</span>
+      <div class="headline">행정 정보를 <span class="hl">블록으로 관리</span>하는 관리자<a class="headlink" href="https://www.youtube.com/watch?v=-Rmuc-3WEBM" target="_blank" rel="noopener">YouTube ↗</a></div>
+      <div class="submsg">코딩 없이 <strong>지식 블록</strong>을 만들고 조합하는 것만으로 챗봇 답변을 구성합니다.</div>
+    </div>
+    <div class="body">
+      <div class="yt-wrap"><div class="yt-frame"><iframe data-src="https://www.youtube.com/embed/-Rmuc-3WEBM?enablejsapi=1" allowfullscreen></iframe></div></div>
+    </div>
+  </div>
+
+  <!-- ════ 슬라이드 8 · AI CAMPUS (행정 문서) — 준비중 ════ -->
+  <div class="card" data-index="8" style="--ac:#7c6cf0;">
+    <div class="head">
+      <span class="tag-pill"><span class="d"></span>AI&nbsp;CAMPUS</span>
+      <div class="headline">피투와 함께하는 <span class="hl">행정 문서 작업</span></div>
+    </div>
+    <div class="body"><div class="soon">
+      <div class="soon-orb"><span class="ico">📝</span></div>
+      <div class="soon-tag">Coming Soon</div>
+      <div class="soon-desc">공문·기안·보고서 등 <strong>행정 문서를 피투가 함께 작성</strong>합니다. 양식 자동 채움부터 초안 생성까지 — <strong>준비 중입니다.</strong></div>
+      <div class="soon-steps"><span>양식 자동 인식</span><span>초안 자동 생성</span><span>근거 문서 연결</span></div>
+    </div></div>
+  </div>
+
+  <!-- ════ 슬라이드 9 · AI INSIGHT — 준비중 ════ -->
+  <div class="card" data-index="9" style="--ac:#e0a458;">
+    <div class="head">
+      <span class="tag-pill"><span class="d"></span>AI&nbsp;INSIGHT</span>
+      <div class="headline">대학경영지표를 <span class="hl">한 눈에</span></div>
+    </div>
+    <div class="body"><div class="soon">
+      <div class="soon-orb"><span class="ico">📊</span></div>
+      <div class="soon-tag">Coming Soon</div>
+      <div class="soon-desc">학생·재정·연구·성과 데이터를 통합해 <strong>경영 의사결정 지표</strong>로 시각화합니다. <strong>데이터 멈추는 곳 없이 확 뚫어드립니다</strong> — 준비 중입니다.</div>
+      <div class="soon-steps"><span>데이터 통합</span><span>실시간 지표</span><span>경영 인사이트</span></div>
+    </div></div>
+  </div>
+
+  <!-- ════ 슬라이드 10 · AI ACADEMIC ════ -->
+  <div class="card" data-index="10" style="--ac:#3fc1a8;">
+    <div class="head">
+      <span class="tag-pill"><span class="d"></span>AI&nbsp;ACADEMIC</span>
+      <div class="headline">AI 학술정보서비스 — <span class="hl">더 편하게, 더 똑똑하게</span></div>
+      <div class="submsg">새로워진 <strong>학술정보관 홈페이지</strong>와 맥락을 이해하는 <strong>AI 학술 검색</strong>.</div>
+    </div>
+    <div class="body">
+      <div style="display:grid; grid-template-rows:auto 1fr; gap:16px; height:100%;">
+        <div class="tile" style="height:208px;"><div class="th"><span class="d"></span>학술정보관 홈 — 큐레이션</div><div class="pic" style="background:#fff;"><img src="assets/img/slide10_home_2.png" alt="홈 큐레이션" style="object-fit:contain;"></div></div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:16px; min-height:0;">
+          <div class="tile"><div class="th"><span class="d"></span>학술정보관 홈 — 컬렉션</div><div class="pic"><img src="assets/img/slide10_home_3.png" alt="홈 컬렉션"></div></div>
+          <div class="tile"><div class="th"><span class="d"></span>AI 학술 검색 — 검색화면</div><div class="pic"><img src="assets/img/slide10_search.png" alt="검색"></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ════ 슬라이드 11 · AI EMOTION SPACE ════ -->
+  <div class="card" data-index="11" style="--ac:#e87aa8;">
+    <div class="head">
+      <span class="tag-pill"><span class="d"></span>AI&nbsp;EMOTION&nbsp;SPACE</span>
+      <div class="headline">나만의 감성 공간 <span class="hl">대나무 숲</span></div>
+    </div>
+    <div class="body">
+      <div class="emo">
+        <div class="emo-left">
+          <div class="emo-banner"><img src="assets/img/slide11_gamsung.png" alt="감성보감 — 마음을 챙기는 작은 습관"></div>
+          <div class="persona-h">대상 이용자</div>
+          <div class="personas">
+            <div class="persona on"><div class="pi">🎖️</div><div class="pl">전역 후 돌아온<br>복학생</div></div>
+            <div class="persona on"><div class="pi">✈️</div><div class="pl">고향이 그리운<br>외국인 유학생</div></div>
+            <div class="persona"><div class="pi">📄</div><div class="pl">졸업을 앞둔<br>취업 준비생</div></div>
+          </div>
+          <div class="cap" style="text-align:left; line-height:1.6; margin-top:2px;">시공간 제약 없이 누구나 공감받는 정서적 공간. 입력한 감정에 맞는 <strong style="color:var(--ac)">시 구절을 인용한 편지</strong>를 24시간 건넵니다.</div>
+        </div>
+        <div class="chats">
+          <div class="kakao">
+            <div class="kbar"><div class="kava">🎖️</div><div><div class="kname">전역 후 돌아온 복학생</div><div class="kstat">● 감성 대나무 숲</div></div></div>
+            <div class="kchat">
+              <div class="krow me"><div class="bubble">전역하고 복학했는데, 동기들은 다 졸업하고… 강의실에서 저만 혼자인 것 같아요.</div></div>
+              <div class="krow ai"><div class="bubble">비어 보이는 그 자리는, 사실 네가 다시 출발선에 선 자리야.<span class="verse">“가장 늦었다고 생각할 때가 가장 빠른 때”</span>너의 시간표는 너의 속도로 흐르고 있어. 천천히, 그러나 분명히.</div></div>
+            </div>
+          </div>
+          <div class="kakao">
+            <div class="kbar"><div class="kava">✈️</div><div><div class="kname">고향이 그리운 외국인 유학생</div><div class="kstat">● 감성 대나무 숲</div></div></div>
+            <div class="kchat">
+              <div class="krow me"><div class="bubble">한국에 온 지 1년인데… 아직도 모든 게 낯설고 집이 너무 그리워요.</div></div>
+              <div class="krow ai"><div class="bubble">먼 길을 건너온 너의 하루가 얼마나 무거웠을지 생각해.<span class="verse">“흔들리지 않고 피는 꽃이 어디 있으랴”</span>지금의 흔들림은 네가 단단히 피어나는 중이라는 뜻이야.</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+ </div><!-- /deck -->
+</div><!-- /stage -->
+
+<div class="dots" id="dots"></div>
+<div class="nav">
+  <button class="nbtn" id="prev" aria-label="이전">&#8592;</button>
+  <div class="nav-ind" id="ind">1 / 11</div>
+  <button class="nbtn" id="next" aria-label="다음">&#8594;</button>
+</div>
+
+<script>
+(function(){
+  var deck=document.getElementById('deck');
+  var cards=[].slice.call(deck.querySelectorAll('.card'));
+  var total=cards.length, current=0, locked=false;
+
+  /* ── 고정 캔버스 스케일: 항상 한 화면 안에 ── */
+  function fit(){
+    var s=Math.min(window.innerWidth/1280, window.innerHeight/720);
+    deck.style.transform='scale('+s+')';
+  }
+  window.addEventListener('resize',fit); fit();
+
+  /* ── 좌측 점 ── */
+  var dotsWrap=document.getElementById('dots');
+  cards.forEach(function(_,i){ var b=document.createElement('button'); b.addEventListener('click',function(){ jump(i); }); dotsWrap.appendChild(b); });
+  var dotEls=[].slice.call(dotsWrap.children);
+
+  function media(card,on){
+    card.querySelectorAll('video[data-src]').forEach(function(v){ if(on && !v.src) v.src=v.getAttribute('data-src'); });
+    card.querySelectorAll('video').forEach(function(v){ if(!on) v.pause(); });
+    if(!on) card.querySelectorAll('iframe').forEach(function(f){ try{ f.contentWindow.postMessage('{"event":"command","func":"pauseVideo","args":""}','*'); }catch(e){} });
+  }
+  function lazy(card){
+    card.querySelectorAll('iframe[data-src]').forEach(function(f){ f.src=f.getAttribute('data-src'); f.removeAttribute('data-src'); });
+    card.querySelectorAll('video[data-src]').forEach(function(v){ if(!v.src) v.src=v.getAttribute('data-src'); });
+  }
+  function render(){
+    document.getElementById('ind').textContent=(current+1)+' / '+total;
+    document.getElementById('prev').disabled=(current===0);
+    document.getElementById('next').disabled=(current===total-1);
+    dotEls.forEach(function(d,i){ d.classList.toggle('on',i===current); });
+  }
+  function go(n){
+    if(locked) return; n=Math.max(0,Math.min(total-1,n)); if(n===current) return;
+    locked=true; var prev=cards[current], dir=n>current?1:-1;
+    media(prev,false); prev.classList.remove('active');
+    if(dir===1) prev.classList.add('passed');
+    current=n; if(dir===-1) cards[current].classList.remove('passed');
+    cards[current].classList.add('active');
+    lazy(cards[current]); media(cards[current],true);
+    if(cards[current+1]) lazy(cards[current+1]);
+    render(); setTimeout(function(){ locked=false; },430);
+  }
+  function jump(n){ if(n===current) return; var step=n>current?1:-1; (function t(){ go(current+step); if(current!==n) setTimeout(t,70); })(); }
+
+  /* 버튼: → 다음 · ← 이전 */
+  document.getElementById('next').onclick=function(){ go(current+1); };
+  document.getElementById('prev').onclick=function(){ go(current-1); };
+
+  /* 키보드: → 다음 · ← 이전 */
+  document.addEventListener('keydown',function(e){
+    if(['ArrowRight','PageDown',' '].indexOf(e.key)>-1){ e.preventDefault(); go(current+1); }
+    else if(['ArrowLeft','PageUp'].indexOf(e.key)>-1){ e.preventDefault(); go(current-1); }
+    else if(e.key==='Home'){ jump(0); } else if(e.key==='End'){ jump(total-1); }
+  });
+
+  /* 스와이프: 왼쪽으로 밀면 다음 · 오른쪽으로 밀면 이전 */
+  var sx=0;
+  document.addEventListener('touchstart',function(e){ sx=e.touches[0].clientX; },{passive:true});
+  document.addEventListener('touchend',function(e){
+    var dx=e.changedTouches[0].clientX-sx;
+    if(Math.abs(dx)<45) return;
+    go(current+(dx<0?1:-1));
+  },{passive:true});
+
+  /* ── 갤러리 (단일 뷰어) ── */
+  deck.querySelectorAll('.gallery[data-srcs]').forEach(function(g){
+    var srcs=JSON.parse(g.getAttribute('data-srcs'));
+    var img=g.querySelector('.gal-stage img'), info=g.querySelector('.gal-info'),
+        pv=g.querySelector('.prev'), nx=g.querySelector('.next'); var i=0;
+    function show(){ img.src=srcs[i]; info.textContent=(i+1)+' / '+srcs.length; pv.disabled=(i===0); nx.disabled=(i===srcs.length-1); }
+    pv.onclick=function(){ if(i>0){i--;show();} }; nx.onclick=function(){ if(i<srcs.length-1){i++;show();} }; show();
+  });
+
+  /* ── 논문 페이지 뷰어 (단일 페이지) ── */
+  (function(){
+    var L=document.getElementById('paper-left'); if(!L) return;
+    var R=document.getElementById('paper-right');
+    var info=document.getElementById('paper-info'), pv=document.getElementById('paper-prev'), nx=document.getElementById('paper-next');
+    var TOTAL=23, i=0; /* i = 왼쪽 페이지(0-based, 짝수) */
+    var path=function(n){ return 'assets/img/slide3_paper_p'+String(n).padStart(2,'0')+'.png'; };
+    function show(){
+      L.src=path(i+1);
+      if(i+2<=TOTAL){ R.src=path(i+2); R.style.display=''; } else { R.removeAttribute('src'); R.style.display='none'; }
+      info.textContent=(i+1)+(i+2<=TOTAL?('-'+(i+2)):'')+' / '+TOTAL;
+      pv.disabled=(i===0); nx.disabled=(i+2>=TOTAL);
+    }
+    pv.onclick=function(){ if(i>0){ i=Math.max(0,i-2); show(); } };
+    nx.onclick=function(){ if(i+2<TOTAL){ i+=2; show(); } };
+    show();
+  })();
+
+  lazy(cards[0]); media(cards[0],true); render();
+})();
+</script>
+</body>
+</html>

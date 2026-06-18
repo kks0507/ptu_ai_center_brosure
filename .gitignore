@@ -1,0 +1,6 @@
+# macOS
+.DS_Store
+
+# 100MB 초과 — GitHub 한도 초과로 제외 (로컬 발표용 원본은 유지)
+# 배포 시 슬라이드 2 폰 영상은 비게 됨 → 압축 후 다시 추가 권장
+assets/video/slide2_video_cn.mp4
